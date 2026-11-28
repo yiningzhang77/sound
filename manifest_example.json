@@ -1,0 +1,13 @@
+[
+  {
+    "start": 0.0,
+    "end": 3.0,
+    "text": "I really appreciate your help.",
+    "text_verified": false,
+    "speaker_verified": false,
+    "overlap": null,
+    "reference_audio": "optional_same_sentence_reference.wav",
+    "reference_verified": false,
+    "reference_channel": 0
+  }
+]
