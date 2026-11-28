@@ -1,0 +1,51 @@
+name: Sound model smoke test
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acoustic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m pip install -r requirements-acoustic.txt
+      - run: python -m unittest -v test_model_inspector test_pipeline test_inspector && python test_engine.py
+  inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - backend: pronunciada
+            package: pronunciada==1.1.1
+          - backend: openpronounce
+            package: openpronounce==1.1.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak
+      - run: python -m pip install -r requirements-acoustic.txt
+      - run: python -m pip install "${{ matrix.package }}"
+      - run: |
+          mkdir -p smoke
+          python -m pip freeze > smoke/dependencies.txt
+          espeak -v en-us -s 150 -w smoke/fixture.wav "I really appreciate your help."
+          python model_inspector.py smoke/fixture.wav --out smoke/result --backend "${{ matrix.backend }}" --text "I really appreciate your help." --verified-single-speaker --synthetic-fixture
+          python -c "import json; d=json.load(open('smoke/result/status.json')); assert d['state']=='inference_returned' and d['words']>0 and d['phones']>0; print(d)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-smoke-${{ matrix.backend }}
+          path: smoke/
+          if-no-files-found: warn
+          retention-days: 7
