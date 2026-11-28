@@ -1,3 +1,23 @@
+# Sound v0.2 development preview
+
+Main remains v0.1.0. This branch adds the modern-model inspector and a CI experiment. Inference has NOT yet succeeded in the local ChatGPT environment.
+
+## Quick start (networked Python 3.11 environment)
+
+Install FFmpeg first. Create a virtual environment and install acoustic dependencies, then **one** backend at a time:
+
+```bash
+python -m pip install -r requirements-acoustic.txt
+python -m pip install pronunciada==1.1.1
+python model_inspector.py clip.wav --backend pronunciada --text "I really appreciate your help." --verified-single-speaker --out private_run
+```
+
+Use only a single short clip with known actual English text and no overlapping speaker. For OpenPronounce use a separate environment, install openpronounce==1.1.0 and change --backend. Omit --text only for OpenPronounce free mode (unclear candidates, no word scores). Check status.json before reading report.html; failed runs do not produce new scores. Use a fresh output directory per attempt. Raw model scores and timing hypotheses need listening review. The synthetic CI fixture verifies inference/API only, not human pronunciation accuracy. Never commit audio, raw outputs, or embedded-audio reports.
+
+Run tests: python -m unittest -v test_model_inspector test_pipeline test_inspector; python test_engine.py. Consult CHANGELOG.md and the model-smoke workflow for pending verification.
+
+---
+
 # Sound v0.1.0 — Pronunciation Inspector
 
 目标：用固定的 Python 程序生成逐句报告，包括每词模型估计的可接受概率、候选音素替换及时间戳、真实韵律曲线；有同一句参考录音和可靠词级对齐时，绘制红绿双曲线。不是训练新模型，也不是直接用 F0 评分。
