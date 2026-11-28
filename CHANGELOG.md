@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0-dev.1] — 2026-11-28
+
+### Added
+- Real-model bridge with selectable Pronunciada / OpenPronounce backends, raw JSON, per-word expandable phoneme/stress evidence and audio playback.
+- Quality, transcript, alignment, and parent-boundary checks. Free-speech scores withheld.
+- Explicit inference failure status; no ASR-derived scores.
+- GitHub Actions CPU smoke test using synthetic speech, separate environments for each backend.
+
+### Verification
+- Local: 12 unit tests passed; synthetic F0 regression passed.
+- Local actual inference blocked: package unavailable and PyPI DNS resolution failed. No model scores claimed.
+- Model inference and human-speech validation remain release blockers; main remains v0.1.0.
+
 ## [Unreleased]
 
 - Validate Pronunciada and OpenPronounce inference on permitted public fixtures.
